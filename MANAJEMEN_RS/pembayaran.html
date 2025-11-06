@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran - SMRS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { font-size: .875rem; }
+        .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; padding: 48px 0 0; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1); }
+        .sidebar-sticky { position: relative; top: 0; height: calc(100vh - 48px); padding-top: .5rem; overflow-x: hidden; overflow-y: auto; }
+        .nav-link { font-weight: 500; color: #333; }
+        .nav-link .bi { margin-right: 8px; }
+        .nav-link.active { color: #007bff; }
+    </style>
+</head>
+<body>
+
+<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="#">MANAJEMEN RS</a>
+</header>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3 sidebar-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door-fill"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pasien.html"><i class="bi bi-person-fill"></i> Data Pasien</a></li>
+                    <li class="nav-item"><a class="nav-link" href="dokter.html"><i class="bi bi-person-badge-fill"></i> Data Dokter</a></li>
+                    <li class="nav-item"><a class="nav-link" href="poli.html"><i class="bi bi-building-fill"></i> Data Poli</a></li>
+                    <li class="nav-item"><a class="nav-link" href="jadwal_dokter.html"><i class="bi bi-calendar-week-fill"></i> Jadwal Dokter</a></li>
+                    <li class="nav-item"><a class="nav-link" href="kunjungan.html"><i class="bi bi-clipboard2-pulse-fill"></i> Kunjungan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="rawat_inap.html"><i class="bi bi-bed-fill"></i> Rawat Inap</a></li>
+                    <li class="nav-item"><a class="nav-link" href="obat.html"><i class="bi bi-capsule-pill"></i> Stok Obat</a></li>
+                    <li class="nav-item"><a class="nav-link" href="resep_obat.html"><i class="bi bi-prescription2"></i> Resep Obat</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="pembayaran.html"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengguna.html"><i class="bi bi-person-circle"></i> Pengguna Sistem</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Data Pembayaran</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formModal" id="btnTambah">
+                        <i class="bi bi-plus-circle"></i> Tambah Pembayaran
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID Pembayaran</th>
+                            <th>ID Kunjungan</th>
+                            <th>Tgl Bayar</th>
+                            <th>Total Biaya</th>
+                            <th>Metode Bayar</th>
+                            <th>Status Bayar</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelData">
+                        <tr><td colspan="7" class="text-center">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="formModalLabel">Form Data Pembayaran</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formData">
+                    <input type="hidden" id="id_pembayaran" name="id_pembayaran">
+                    
+                    <div class="mb-3">
+                        <label for="id_kunjungan" class="form-label">Kunjungan</label>
+                        <select class="form-select" id="id_kunjungan" name="id_kunjungan" required>
+                            <option value="">-- Memuat kunjungan... --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="total_biaya" class="form-label">Total Biaya</label>
+                        <input type="number" class="form-control" id="total_biaya" name="total_biaya" step="0.01" value="0.00" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="metode_bayar" class="form-label">Metode Bayar</label>
+                            <select class="form-select" id="metode_bayar" name="metode_bayar">
+                                <option value="Tunai">Tunai</option>
+                                <option value="Kartu Debit">Kartu Debit</option>
+                                <option value="Kartu Kredit">Kartu Kredit</option>
+                                <option value="Transfer">Transfer</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="status_bayar" class="form-label">Status Bayar</label>
+                            <select class="form-select" id="status_bayar" name="status_bayar">
+                                <option value="Belum Lunas">Belum Lunas</option>
+                                <option value="Lunas">Lunas</option>
+                            </select>
+                        </div>
+                    </div>
+                     
+                    <div class="mb-3">
+                        <label for="tanggal_bayar" class="form-label">Tanggal Bayar</label>
+                        <input type="datetime-local" class="form-control" id="tanggal_bayar" name="tanggal_bayar">
+                        <small>Kosongkan untuk menggunakan waktu saat ini.</small>
+                    </div>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary" form="formData">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const apiUrl = '/MANAJEMEN_RS/api/records/pembayaran';
+        const tabelData = document.getElementById('tabelData');
+        const modalElement = document.getElementById('formModal');
+        const modal = new bootstrap.Modal(modalElement);
+        const form = document.getElementById('formData');
+        const formModalLabel = document.getElementById('formModalLabel');
+        const btnTambah = document.getElementById('btnTambah');
+
+        // Helper untuk memformat YYYY-MM-DD HH:MM:SS ke YYYY-MM-DDTHH:MM
+        function formatDatetimeForInput(datetimeStr) {
+            if (!datetimeStr) return null;
+            try {
+                const date = new Date(datetimeStr.replace(' ', 'T')); // Handle spasi
+                if (isNaN(date.getTime())) return null;
+                
+                const Y = date.getFullYear();
+                const M = (date.getMonth() + 1).toString().padStart(2, '0');
+                const D = date.getDate().toString().padStart(2, '0');
+                const H = date.getHours().toString().padStart(2, '0');
+                const Min = date.getMinutes().toString().padStart(2, '0');
+                return `${Y}-${M}-${D}T${H}:${Min}`;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ==== PERBAIKAN FUNGSI loadData ====
+        async function loadData() {
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                
+                const data = await response.json();
+
+                if (typeof data.records === 'undefined') {
+                    if (data.message) throw new Error(data.message);
+                    else throw new Error('Format data tidak terduga dari API (key "records" tidak ditemukan).');
+                }
+                
+                const records = data.records;
+
+                tabelData.innerHTML = '';
+                if (records.length === 0) {
+                    tabelData.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>';
+                    return;
+                }
+
+                records.forEach(record => {
+                    tabelData.innerHTML += `
+                        <tr>
+                            <td>${record.id_pembayaran}</td>
+                            <td>${record.id_kunjungan}</td>
+                            <td>${record.tanggal_bayar}</td>
+                            <td>${record.total_biaya}</td>
+                            <td>${record.metode_bayar}</td>
+                            <td>${record.status_bayar}</td>
+                            <td>
+                                <button class="btn btn-warning btn-sm btn-edit" data-id="${record.id_pembayaran}"><i class="bi bi-pencil-fill"></i></button>
+                                <button class="btn btn-danger btn-sm btn-delete" data-id="${record.id_pembayaran}"><i class="bi bi-trash-fill"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.querySelectorAll('.btn-edit').forEach(button => button.addEventListener('click', handleEdit));
+                document.querySelectorAll('.btn-delete').forEach(button => button.addEventListener('click', handleDelete));
+
+            } catch (error) {
+                console.error('Error memuat data:', error);
+                tabelData.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Gagal memuat data: ${error.message}</td></tr>`;
+            }
+        }
+        // ==== AKHIR PERBAIKAN ====
+
+        // ==== PERBAIKAN FUNGSI loadDropdownOptions ====
+        async function loadDropdownOptions(endpoint, dropdownId, idColName, nameColName, defaultText) {
+            const dropdown = document.getElementById(dropdownId);
+            const apiUrl = `/MANAJEMEN_RS/api/records/${endpoint}`;
+            try {
+                const response = await fetch(apiUrl);
+                 if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                
+                const data = await response.json();
+
+                if (typeof data.records === 'undefined') {
+                    if (data.message) throw new Error(data.message);
+                    else throw new Error(`Format data ${endpoint} tidak terduga.`);
+                }
+
+                const records = data.records;
+
+                dropdown.innerHTML = `<option value="">-- Pilih ${defaultText} --</option>`;
+                records.forEach(record => {
+                    let displayText = record[nameColName];
+                    // Kustomisasi teks untuk dropdown kunjungan
+                    if (endpoint === 'kunjungan') {
+                        displayText = `ID: ${record[idColName]} (Tgl: ${record.tanggal_kunjungan})`;
+                    }
+                    dropdown.innerHTML += `<option value="${record[idColName]}">${displayText}</option>`;
+                });
+            } catch (error) {
+                console.error(`Error memuat data ${defaultText}:`, error);
+                dropdown.innerHTML = `<option value="">Gagal memuat ${defaultText}</option>`;
+            }
+        }
+        // ==== AKHIR PERBAIKAN ====
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            const id = document.getElementById('id_pembayaran').value;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            if (!data.id_pembayaran) delete data.id_pembayaran;
+
+            // Format datetime-local (YYYY-MM-DDTHH:MM) ke DATETIME (YYYY-MM-DD HH:MM:SS)
+            if (data.tanggal_bayar) {
+                data.tanggal_bayar = data.tanggal_bayar.replace('T', ' ') + ':00';
+            } else {
+                delete data.tanggal_bayar; // Hapus jika kosong, biarkan DB yg isi
+            }
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    let errorMessage = 'Gagal menyimpan data.';
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.message) errorMessage = errorData.message;
+                        else errorMessage = `Error: ${response.status} ${response.statusText}`;
+                    } catch (jsonError) {
+                        errorMessage = `Error: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+                modal.hide();
+                loadData();
+                form.reset();
+            } catch (error) {
+                console.error('Error menyimpan data:', error);
+                alert(`Gagal menyimpan data: \n${error.message}`);
+            }
+        }
+
+        async function handleEdit(event) {
+            const id = event.currentTarget.dataset.id;
+            try {
+                await loadDropdownOptions('kunjungan', 'id_kunjungan', 'id_kunjungan', 'id_kunjungan', 'Kunjungan');
+
+                const response = await fetch(`${apiUrl}/${id}`);
+                const data = await response.json();
+
+                document.getElementById('id_pembayaran').value = data.id_pembayaran;
+                document.getElementById('id_kunjungan').value = data.id_kunjungan;
+                document.getElementById('tanggal_bayar').value = formatDatetimeForInput(data.tanggal_bayar);
+                document.getElementById('total_biaya').value = data.total_biaya;
+                document.getElementById('metode_bayar').value = data.metode_bayar;
+                document.getElementById('status_bayar').value = data.status_bayar;
+                
+                formModalLabel.textContent = 'Edit Data Pembayaran';
+                modal.show();
+            } catch (error) {
+                console.error('Error mengambil data:', error);
+            }
+        }
+
+        async function handleDelete(event) {
+            const id = event.currentTarget.dataset.id;
+            if (!confirm('Yakin ingin menghapus data ini?')) return;
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('Gagal menghapus data');
+                loadData();
+            } catch (error) {
+                console.error('Error menghapus data:', error);
+                alert('Gagal menghapus data');
+            }
+        }
+
+        btnTambah.addEventListener('click', () => {
+            form.reset();
+            document.getElementById('id_pembayaran').value = '';
+            formModalLabel.textContent = 'Tambah Data Pembayaran';
+        });
+
+        form.addEventListener('submit', handleSubmit);
+        loadData();
+        loadDropdownOptions('kunjungan', 'id_kunjungan', 'id_kunjungan', 'id_kunjungan', 'Kunjungan');
+    });
+</script>
+</body>
+</html>

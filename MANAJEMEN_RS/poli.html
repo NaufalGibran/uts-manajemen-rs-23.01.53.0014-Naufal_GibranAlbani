@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Poli - SMRS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { font-size: .875rem; }
+        .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; padding: 48px 0 0; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1); }
+        .sidebar-sticky { position: relative; top: 0; height: calc(100vh - 48px); padding-top: .5rem; overflow-x: hidden; overflow-y: auto; }
+        .nav-link { font-weight: 500; color: #333; }
+        .nav-link .bi { margin-right: 8px; }
+        .nav-link.active { color: #007bff; }
+    </style>
+</head>
+<body>
+
+<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="#">MANAJEMEN RS</a>
+</header>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3 sidebar-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door-fill"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pasien.html"><i class="bi bi-person-fill"></i> Data Pasien</a></li>
+                    <li class="nav-item"><a class="nav-link" href="dokter.html"><i class="bi bi-person-badge-fill"></i> Data Dokter</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="poli.html"><i class="bi bi-building-fill"></i> Data Poli</a></li>
+                    <li class="nav-item"><a class="nav-link" href="jadwal_dokter.html"><i class="bi bi-calendar-week-fill"></i> Jadwal Dokter</a></li>
+                    <li class="nav-item"><a class="nav-link" href="kunjungan.html"><i class="bi bi-clipboard2-pulse-fill"></i> Kunjungan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="rawat_inap.html"><i class="bi bi-bed-fill"></i> Rawat Inap</a></li>
+                    <li class="nav-item"><a class="nav-link" href="obat.html"><i class="bi bi-capsule-pill"></i> Stok Obat</a></li>
+                    <li class="nav-item"><a class="nav-link" href="resep_obat.html"><i class="bi bi-prescription2"></i> Resep Obat</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pembayaran.html"><i class="bi bi-cash-stack"></i> Pembayaran</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengguna.html"><i class="bi bi-person-circle"></i> Pengguna Sistem</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Data Poliklinik</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#formPoliModal" id="btnTambahPoli">
+                        <i class="bi bi-plus-circle"></i> Tambah Poli
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID Poli</th>
+                            <th>Nama Poli</th>
+                            <th>Lokasi Gedung</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelDataPoli">
+                        <tr><td colspan="4" class="text-center">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="modal fade" id="formPoliModal" tabindex="-1" aria-labelledby="formPoliModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="formPoliModalLabel">Form Data Poli</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formPoli">
+                    <input type="hidden" id="id_poli" name="id_poli">
+                    
+                    <div class="mb-3">
+                        <label for="nama_poli" class="form-label">Nama Poli</label>
+                        <input type="text" class="form-control" id="nama_poli" name="nama_poli" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lokasi_gedung" class="form-label">Lokasi Gedung</label>
+                        <input type="text" class="form-control" id="lokasi_gedung" name="lokasi_gedung">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary" form="formPoli">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- KONFIGURASI ---
+        const apiUrl = '/MANAJEMEN_RS/api/records/poli'; // URL API untuk tabel 'poli'
+        const tabelData = document.getElementById('tabelDataPoli');
+        const modalElement = document.getElementById('formPoliModal');
+        const modal = new bootstrap.Modal(modalElement);
+        const form = document.getElementById('formPoli');
+        const formModalLabel = document.getElementById('formPoliModalLabel');
+        const btnTambah = document.getElementById('btnTambahPoli');
+        // --- END KONFIGURASI ---
+
+        // (READ) Muat data ke tabel
+        // GANTI FUNGSI loadData LAMA ANDA DENGAN YANG INI
+    // GANTI FUNGSI loadData LAMA ANDA DENGAN YANG INI
+        async function loadData() {
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) { // Cek jika ada error server (404, 500, dll)
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // --- PERBAIKAN UTAMA ADA DI SINI ---
+                // Cek apakah 'data.records' ada.
+                if (typeof data.records === 'undefined') {
+                    // Jika 'data.message' ada, tampilkan pesan error dari API
+                    if (data.message) {
+                        throw new Error(data.message);
+                    } else {
+                        // Error umum jika formatnya aneh
+                        throw new Error('Format data tidak terduga dari API (key "records" tidak ditemukan).');
+                    }
+                }
+                // --- AKHIR PERBAIKAN ---
+
+                // Perbaikan 2: 'records' ada di level atas (data.records)
+                const records = data.records; 
+
+                tabelData.innerHTML = '';
+                if (records.length === 0) {
+                    tabelData.innerHTML = '<tr><td colspan="4" class="text-center">Tidak ada data</td></tr>';
+                    return;
+                }
+
+                records.forEach(record => {
+                    // Perbaikan 3: Akses data menggunakan nama properti (key), bukan index
+                    // Pastikan nama properti (record.id_poli) SAMA PERSIS dengan nama kolom di DB
+                    tabelData.innerHTML += `
+                        <tr>
+                            <td>${record.id_poli}</td>
+                            <td>${record.nama_poli}</td>
+                            <td>${record.lokasi_gedung}</td>
+                            <td>
+                                <button class="btn btn-warning btn-sm btn-edit" data-id="${record.id_poli}">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm btn-delete" data-id="${record.id_poli}">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.querySelectorAll('.btn-edit').forEach(button => button.addEventListener('click', handleEdit));
+                document.querySelectorAll('.btn-delete').forEach(button => button.addEventListener('click', handleDelete));
+
+            } catch (error) {
+                console.error('Error memuat data:', error);
+                // Tampilkan pesan error yang sebenarnya di tabel
+                tabelData.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Gagal memuat data: ${error.message}</td></tr>`;
+            }
+        }
+
+        // (CREATE / UPDATE) Kirim data form
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('id_poli').value;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            if (!data.id_poli) delete data.id_poli; 
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? `${apiUrl}/${id}` : apiUrl;
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    let errorMessage = 'Gagal menyimpan data.';
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.message) {
+                            errorMessage = errorData.message;
+                        } else {
+                            errorMessage = `Error: ${response.status} ${response.statusText}`;
+                        }
+                    } catch (jsonError) {
+                        errorMessage = `Error: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                modal.hide();
+                loadData();
+                form.reset();
+
+            } catch (error) {
+                console.error('Error menyimpan data:', error);
+                alert(`Gagal menyimpan data: \n${error.message}`);
+            }
+        }
+
+        // (READ ONE) Ambil data untuk mode Edit
+        async function handleEdit(event) {
+            const id = event.currentTarget.dataset.id;
+            try {
+                const response = await fetch(`${apiUrl}/${id}`);
+                const data = await response.json();
+
+                // Isi form modal dengan data
+                document.getElementById('id_poli').value = data.id_poli;
+                document.getElementById('nama_poli').value = data.nama_poli;
+                document.getElementById('lokasi_gedung').value = data.lokasi_gedung;
+                
+                formModalLabel.textContent = 'Edit Data Poli';
+                modal.show();
+            } catch (error) {
+                console.error('Error mengambil data:', error);
+                alert('Gagal mengambil data untuk diedit');
+            }
+        }
+
+        // (DELETE) Hapus data
+        async function handleDelete(event) {
+            const id = event.currentTarget.dataset.id;
+            if (!confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+
+            try {
+                const response = await fetch(`${apiUrl}/${id}`, { method: 'DELETE' });
+                if (!response.ok) {
+                    let errorMessage = 'Gagal menghapus data.';
+                    try {
+                        const errorData = await response.json();
+                        if (errorData && errorData.message) {
+                            errorMessage = errorData.message;
+                        } else {
+                            errorMessage = `Error: ${response.status} ${response.statusText}`;
+                        }
+                    } catch (jsonError) {
+                        errorMessage = `Error: ${response.status} ${response.statusText}`;
+                    }
+                    throw new Error(errorMessage);
+                }
+                loadData();
+            } catch (error) {
+                console.error('Error menghapus data:', error);
+                alert(`Gagal menghapus data: \n${error.message}`);
+            }
+        }
+
+        // Event listener untuk tombol Tambah (membersihkan form)
+        btnTambah.addEventListener('click', () => {
+            form.reset();
+            document.getElementById('id_poli').value = '';
+            formModalLabel.textContent = 'Tambah Data Poli';
+        });
+
+        // --- INISIALISASI ---
+        form.addEventListener('submit', handleSubmit);
+        loadData();
+        // --- END INISIALISASI ---
+    });
+</script>
+</body>
+</html>
